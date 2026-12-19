@@ -1,3 +1,5 @@
+![TypeForSave – Type fast. Save faster.](docs/banner.png)
+
 # TypeForSave – Playlist Search for YouTube
 
 Adds a search field to YouTube's **Save to…** playlist dialog. Click Save, start typing, and the

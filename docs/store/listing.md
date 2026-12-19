@@ -1,6 +1,12 @@
 # Store listing text
 
-Images in this folder are rendered by `node scripts/store-assets.js`.
+Images in this folder are rendered by `npm run store-assets` in the style of the banner design.
+
+- Store icon: `icons/icon128.png`
+- Screenshots (1280×800): `screenshot-1-filter`, `screenshot-2-create`, `screenshot-3-open`
+- Small promo tile (440×280): `promo-small-440x280.png`
+- Marquee promo tile (1400×560, optional): `promo-marquee-1400x560.png`
+- README / social banner (1500×500): `docs/banner.png`
 
 ## Summary (from the manifest, 132 chars max)
 
