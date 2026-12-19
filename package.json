@@ -7,7 +7,8 @@
   "scripts": {
     "test": "playwright test",
     "lint:firefox": "web-ext lint --source-dir dist/ext --self-hosted=false",
-    "build": "sh scripts/build.sh"
+    "build": "sh scripts/build.sh",
+    "store-assets": "node scripts/store-assets.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
