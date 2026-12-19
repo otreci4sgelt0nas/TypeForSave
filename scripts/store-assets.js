@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs', 'screenshots');
 const OUT = path.join(ROOT, 'docs', 'store');
 const img = (f) => 'data:image/png;base64,' + fs.readFileSync(path.join(SHOTS, f)).toString('base64');
-const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'icons', 'icon128.png')).toString('base64');
+const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'assets', 'icon128-full-bleed.png')).toString('base64');
 
 const base = `
   * { box-sizing: border-box; margin: 0; }
@@ -28,7 +28,7 @@ const slide = (title, sub, left, right) => `<!doctype html><style>${base}
 
 const tile = `<!doctype html><style>${base}
   .wrap { width: 440px; height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-  img { width: 96px; height: 96px; }
+  img { width: 104px; height: 104px; }
   h1 { font-size: 38px; font-weight: 700; letter-spacing: -.3px; }
   p { font-size: 17px; color: #b9b6c8; }
 </style><div class="wrap"><img src="${icon}"><h1>TypeForSave</h1><p>Playlist search for YouTube</p></div>`;
