@@ -67,10 +67,10 @@ const test = base.test.extend({
       page,
       errors,
       setMock: (opts) => { html = buildMock({ ...mockOptions, ...opts }); },
-      input: page.locator('.typesave-input'),
+      input: page.locator('.typeforsave-input'),
       open: async () => {
         await page.click('#mock-save');
-        await base.expect(page.locator('.typesave-input')).toBeFocused();
+        await base.expect(page.locator('.typeforsave-input')).toBeFocused();
         await page.waitForTimeout(400); // past YouTube's (and our) delayed focus moves
       },
       visibleTitles: () =>
@@ -89,21 +89,21 @@ const test = base.test.extend({
 });
 const { expect } = base;
 
-test.describe('TypeSave on the 2025+ Save sheet', () => {
+test.describe('TypeForSave on the 2025+ Save sheet', () => {
   test('bar sits above the scroll area and is focused on open', async ({ yt }) => {
     const { page } = yt;
     await yt.open();
     const layout = await page.evaluate(() => {
-      const bar = document.querySelector('.typesave-bar');
+      const bar = document.querySelector('.typeforsave-bar');
       const sheet = document.querySelector('yt-sheet-view-model');
       return {
         prev: bar.previousElementSibling && bar.previousElementSibling.className,
         next: bar.nextElementSibling && bar.nextElementSibling.className,
         parent: bar.parentElement.tagName.toLowerCase(),
         sheetScrolls: sheet.scrollHeight > sheet.clientHeight + 1,
-        role: document.querySelector('.typesave-input').getAttribute('role'),
-        label: document.querySelector('.typesave-input').getAttribute('aria-label'),
-        bars: document.querySelectorAll('.typesave-bar').length,
+        role: document.querySelector('.typeforsave-input').getAttribute('role'),
+        label: document.querySelector('.typeforsave-input').getAttribute('aria-label'),
+        bars: document.querySelectorAll('.typeforsave-bar').length,
       };
     });
     expect(layout.parent).toBe('yt-contextual-sheet-layout');
@@ -139,13 +139,13 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     const before = await page.$$eval('toggleable-list-item-view-model', (r) => r.map((x) => x.querySelector('button').outerHTML));
     await yt.input.type('ne');
     const state = await page.$$eval('toggleable-list-item-view-model', (rows) =>
-      rows.map((r) => ({ hidden: r.hasAttribute('data-typesave-hidden'), display: getComputedStyle(r).display })));
+      rows.map((r) => ({ hidden: r.hasAttribute('data-typeforsave-hidden'), display: getComputedStyle(r).display })));
     expect(state.length).toBe(PLAYLISTS.length);
     for (const s of state) expect(s.display === 'none').toBe(s.hidden);
     await yt.input.fill('');
     const after = await page.$$eval('toggleable-list-item-view-model', (r) => r.map((x) => {
       const b = x.querySelector('button').cloneNode(true);
-      b.removeAttribute('id'); // the only attribute TypeSave adds (aria-activedescendant target)
+      b.removeAttribute('id'); // the only attribute TypeForSave adds (aria-activedescendant target)
       return b.outerHTML;
     }));
     expect(after).toEqual(before);
@@ -156,12 +156,12 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await yt.open();
     await yt.input.type('zalgiris');
     const ranges = await page.evaluate(() => {
-      const h = CSS.highlights.get('typesave-match');
+      const h = CSS.highlights.get('typeforsave-match');
       return h ? [...h].map((r) => r.toString()) : null;
     });
     expect(ranges).toEqual(['Žalgiris']);
     await yt.input.fill('mix focus');
-    const r2 = await page.evaluate(() => [...CSS.highlights.get('typesave-match')].map((r) => r.toString()).sort());
+    const r2 = await page.evaluate(() => [...CSS.highlights.get('typeforsave-match')].map((r) => r.toString()).sort());
     expect(r2).toEqual(['Focus', 'Mix']);
     // The title text itself is untouched.
     expect(await page.locator('.ytListItemViewModelTitle', { hasText: 'Deep Focus Mix' }).evaluate((e) => e.childNodes.length)).toBe(1);
@@ -173,9 +173,9 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await yt.input.type('o'); // many matches
     const exp = expected('o');
     const sel = () => page.evaluate(() => {
-      const id = document.querySelector('.typesave-input').getAttribute('aria-activedescendant');
+      const id = document.querySelector('.typeforsave-input').getAttribute('aria-activedescendant');
       const el = id && document.getElementById(id);
-      const active = document.querySelectorAll('[data-typesave-active]');
+      const active = document.querySelectorAll('[data-typeforsave-active]');
       return {
         title: el ? el.querySelector('.ytListItemViewModelTitle').textContent : null,
         activeCount: active.length,
@@ -199,7 +199,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     // Selection is scrolled into view.
     for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowDown');
     const inView = await page.evaluate(() => {
-      const a = document.querySelector('[data-typesave-active]').getBoundingClientRect();
+      const a = document.querySelector('[data-typeforsave-active]').getBoundingClientRect();
       const s = document.querySelector('.ytContextualSheetLayoutContentContainer').getBoundingClientRect();
       return a.top >= s.top - 1 && a.bottom <= s.bottom + 1;
     });
@@ -293,9 +293,9 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     expect((await yt.visibleTitles()).length).toBe(PLAYLISTS.length);
     await expect(yt.input).toBeFocused();
     const a = await page.evaluate(() => ({
-      locked: !!document.querySelector('[data-typesave-locked]'),
-      active: document.querySelectorAll('[data-typesave-active]').length,
-      clearShown: getComputedStyle(document.querySelector('.typesave-clear')).display !== 'none',
+      locked: !!document.querySelector('[data-typeforsave-locked]'),
+      active: document.querySelectorAll('[data-typeforsave-active]').length,
+      clearShown: getComputedStyle(document.querySelector('.typeforsave-clear')).display !== 'none',
     }));
     expect(a).toEqual({ locked: false, active: 0, clearShown: false });
   });
@@ -312,7 +312,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await yt.input.fill('zzqx');
     expect(await scrollH()).toBeCloseTo(h0, 0);
     expect(await sheetH()).toBeCloseTo(s0, 0);
-    const empty = page.locator('.typesave-empty');
+    const empty = page.locator('.typeforsave-empty');
     await expect(empty).toHaveAttribute('role', 'status');
     await expect(empty).toHaveAttribute('aria-live', 'polite');
     await expect(empty).toContainText('No playlists match “zzqx”');
@@ -320,7 +320,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await expect(empty).toBeVisible();
     await yt.input.fill('');
     expect(await empty.evaluate((e) => e.getBoundingClientRect().height)).toBe(0);
-    await expect(page.locator('[data-typesave-locked]')).toHaveCount(0);
+    await expect(page.locator('[data-typeforsave-locked]')).toHaveCount(0);
   });
 
   test('Enter with zero matches opens New playlist prefilled with the query', async ({ yt }) => {
@@ -338,7 +338,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
   test('clear button appears with text and clears', async ({ yt }) => {
     const { page } = yt;
     await yt.open();
-    const clear = page.locator('.typesave-clear');
+    const clear = page.locator('.typeforsave-clear');
     await expect(clear).toBeHidden();
     await yt.input.type('news');
     await expect(clear).toBeVisible();
@@ -354,9 +354,9 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
   test('field geometry and focus ring', async ({ yt }) => {
     const { page } = yt;
     await yt.open();
-    const g = await page.$eval('.typesave-field', (f) => {
+    const g = await page.$eval('.typeforsave-field', (f) => {
       const cs = getComputedStyle(f);
-      return { h: f.offsetHeight, r: cs.borderTopLeftRadius, border: cs.borderTopColor, icon: f.querySelector('.typesave-search-icon').getBoundingClientRect().width };
+      return { h: f.offsetHeight, r: cs.borderTopLeftRadius, border: cs.borderTopColor, icon: f.querySelector('.typeforsave-search-icon').getBoundingClientRect().width };
     });
     expect(g.h).toBe(40);
     expect(g.r).toBe('20px');
@@ -370,7 +370,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await page.reload();
     await page.evaluate(() => window.__openSave());
     await page.waitForTimeout(300);
-    await expect(page.locator('.typesave-bar')).toHaveCount(0);
+    await expect(page.locator('.typeforsave-bar')).toHaveCount(0);
     await page.evaluate(() => window.__swapToSave());
     await expect(yt.input).toBeFocused();
     await page.keyboard.type('zalgiris');
@@ -382,7 +382,7 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
     await yt.open();
     await page.evaluate(() => window.__swapToSave());
     await page.waitForTimeout(100);
-    await expect(page.locator('.typesave-bar')).toHaveCount(1);
+    await expect(page.locator('.typeforsave-bar')).toHaveCount(1);
     await page.keyboard.type('news');
     expect(await yt.visibleTitles()).toEqual(['news']);
   });
@@ -409,19 +409,19 @@ test.describe('TypeSave on the 2025+ Save sheet', () => {
         await page.screenshot({ path: path.join(SHOTS, `store-${theme}-1280x800.png`) });
       }
       // Theme colours resolve to YouTube's values.
-      const c = await page.$eval('.typesave-input', (i) => getComputedStyle(i).color);
+      const c = await page.$eval('.typeforsave-input', (i) => getComputedStyle(i).color);
       expect(c).toBe(theme === 'dark' ? 'rgb(241, 241, 241)' : 'rgb(15, 15, 15)');
     });
   }
 });
 
-test.describe('TypeSave on the legacy dialog', () => {
+test.describe('TypeForSave on the legacy dialog', () => {
   test.use({ mockOptions: { variant: 'legacy' } });
 
   test('filters, toggles with Enter, and prefills the inline create form', async ({ yt }) => {
     const { page } = yt;
     await yt.open();
-    const pos = await page.evaluate(() => document.querySelector('.typesave-bar').nextElementSibling.id);
+    const pos = await page.evaluate(() => document.querySelector('.typeforsave-bar').nextElementSibling.id);
     expect(pos).toBe('playlists');
     await page.keyboard.type('zalgiris');
     expect(await yt.visibleTitles()).toEqual(['Žalgiris highlights']);

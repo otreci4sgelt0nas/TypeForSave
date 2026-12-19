@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "TypeSave – Playlist Search for YouTube",
+    "message": "TypeForSave – Playlist Search for YouTube",
     "description": "Parduotuvės pavadinimas (prekės ženklas, neverčiamas)."
   },
   "extShortName": {
-    "message": "TypeSave",
+    "message": "TypeForSave",
     "description": "Trumpas pavadinimas."
   },
   "extDescription": {

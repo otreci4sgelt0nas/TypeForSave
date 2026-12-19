@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "TypeSave – Playlist Search for YouTube",
+    "message": "TypeForSave – Playlist Search for YouTube",
     "description": "Store name. Must not start with \"YouTube\"."
   },
   "extShortName": {
-    "message": "TypeSave",
+    "message": "TypeForSave",
     "description": "Short brand name."
   },
   "extDescription": {

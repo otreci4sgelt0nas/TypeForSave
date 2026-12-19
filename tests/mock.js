@@ -127,7 +127,7 @@ const PAGE_SCRIPT = String.raw`
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (HOT.test(e.key)) window.__hotkeys.push(e.key);
   });
-  // A capture-phase listener registered by the page (runs after TypeSave's, which is registered at document_start).
+  // A capture-phase listener registered by the page (runs after TypeForSave's, which is registered at document_start).
   window.addEventListener('keydown', (e) => {
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;

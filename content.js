@@ -1,5 +1,5 @@
 /*
- * TypeSave – Playlist Search for YouTube
+ * TypeForSave – Playlist Search for YouTube
  * Adds a filter-as-you-type search field to YouTube's "Save to…" playlist dialog.
  *
  * Content script only. No permissions, no network, no storage, no analytics.
@@ -11,8 +11,8 @@
 (() => {
   'use strict';
 
-  if (window.__typesaveLoaded) return;
-  window.__typesaveLoaded = true;
+  if (window.__typeforsaveLoaded) return;
+  window.__typeforsaveLoaded = true;
 
   /* ------------------------------------------------------------------------ *
    * SELECTORS – the only place that knows YouTube's markup.
@@ -213,7 +213,7 @@
 
   const highlightSupported =
     typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight === 'function';
-  const HIGHLIGHT_NAME = 'typesave-match';
+  const HIGHLIGHT_NAME = 'typeforsave-match';
 
   let uid = 0;
 
@@ -234,7 +234,7 @@
       this.open = false;
       this.ranges = [];
       this.titleCache = new WeakMap(); // row -> {raw, folded, nodes}
-      this.idBase = 'typesave-' + ++uid;
+      this.idBase = 'typeforsave-' + ++uid;
       this.buildUi();
       this.hostObserver = new MutationObserver(() => schedule());
       this.hostObserver.observe(host, { attributes: true, attributeFilter: ['style', 'aria-hidden', 'hidden', 'opened'] });
@@ -242,7 +242,7 @@
 
     buildUi() {
       const input = el('input', {
-        class: 'typesave-input',
+        class: 'typeforsave-input',
         type: 'text',
         role: 'combobox',
         'aria-autocomplete': 'list',
@@ -256,23 +256,23 @@
         id: this.idBase + '-input',
       });
       const clear = el('button', {
-        class: 'typesave-clear',
+        class: 'typeforsave-clear',
         type: 'button',
         'aria-label': msg('clearLabel'),
         title: msg('clearLabel'),
         tabindex: '-1',
-      }, [svgIcon('typesave-clear-icon', ICON_CLEAR)]);
-      const field = el('div', { class: 'typesave-field' }, [svgIcon('typesave-search-icon', ICON_SEARCH), input, clear]);
-      const bar = el('div', { class: 'typesave-bar', 'data-typesave': '' }, [field]);
+      }, [svgIcon('typeforsave-clear-icon', ICON_CLEAR)]);
+      const field = el('div', { class: 'typeforsave-field' }, [svgIcon('typeforsave-search-icon', ICON_SEARCH), input, clear]);
+      const bar = el('div', { class: 'typeforsave-bar', 'data-typeforsave': '' }, [field]);
 
-      const emptyTitle = el('div', { class: 'typesave-empty-title' });
-      const emptyHint = el('div', { class: 'typesave-empty-hint' });
+      const emptyTitle = el('div', { class: 'typeforsave-empty-title' });
+      const emptyHint = el('div', { class: 'typeforsave-empty-hint' });
       const empty = el('div', {
-        class: 'typesave-empty',
+        class: 'typeforsave-empty',
         role: 'status',
         'aria-live': 'polite',
         'aria-atomic': 'true',
-        'data-typesave': '',
+        'data-typeforsave': '',
       }, [emptyTitle, emptyHint]);
 
       input.addEventListener('input', () => this.setQuery(input.value, true));
@@ -324,8 +324,8 @@
       if (force || !this.bar.isConnected || this.bar.nextElementSibling !== target) {
         target.parentNode.insertBefore(this.bar, target);
       }
-      if (this.list.getAttribute('data-typesave-list') !== this.idBase) {
-        this.list.setAttribute('data-typesave-list', this.idBase);
+      if (this.list.getAttribute('data-typeforsave-list') !== this.idBase) {
+        this.list.setAttribute('data-typeforsave-list', this.idBase);
       }
       if (!this.list.id) this.list.id = this.idBase + '-list';
       this.input.setAttribute('aria-controls', this.list.id);
@@ -343,11 +343,11 @@
       const inlineMax = list.style.maxHeight;
       if (inlineMax && /px$/.test(inlineMax)) {
         const barH = this.bar.offsetHeight || 52;
-        setVar(list, '--typesave-list-max', inlineMax);
-        setVar(list, '--typesave-bar-h', barH + 'px');
-        if (!list.hasAttribute('data-typesave-fit')) list.setAttribute('data-typesave-fit', '');
-      } else if (list.hasAttribute('data-typesave-fit')) {
-        list.removeAttribute('data-typesave-fit');
+        setVar(list, '--typeforsave-list-max', inlineMax);
+        setVar(list, '--typeforsave-bar-h', barH + 'px');
+        if (!list.hasAttribute('data-typeforsave-fit')) list.setAttribute('data-typeforsave-fit', '');
+      } else if (list.hasAttribute('data-typeforsave-fit')) {
+        list.removeAttribute('data-typeforsave-fit');
       }
     }
 
@@ -360,8 +360,8 @@
       if (this.empty.isConnected) this.empty.remove();
       if (this.list) {
         this.resetRows();
-        this.list.removeAttribute('data-typesave-list');
-        this.list.removeAttribute('data-typesave-fit');
+        this.list.removeAttribute('data-typeforsave-list');
+        this.list.removeAttribute('data-typeforsave-fit');
         this.unlockHeight();
       }
       this.list = null;
@@ -447,16 +447,16 @@
       if (!s) return;
       const h = s.offsetHeight;
       if (h > 0) {
-        setVar(s, '--typesave-lock-h', h + 'px');
-        s.setAttribute('data-typesave-locked', '');
+        setVar(s, '--typeforsave-lock-h', h + 'px');
+        s.setAttribute('data-typeforsave-locked', '');
       }
     }
 
     unlockHeight() {
       const s = this.scrollEl;
       if (!s) return;
-      s.removeAttribute('data-typesave-locked');
-      s.style.removeProperty('--typesave-lock-h');
+      s.removeAttribute('data-typeforsave-locked');
+      s.style.removeProperty('--typeforsave-lock-h');
     }
 
     titleInfo(row) {
@@ -498,10 +498,10 @@
         }
         if (match) {
           visible.push(row);
-          if (row.hasAttribute('data-typesave-hidden')) row.removeAttribute('data-typesave-hidden');
+          if (row.hasAttribute('data-typeforsave-hidden')) row.removeAttribute('data-typeforsave-hidden');
           if (terms.length && info.el && highlightSupported) collectRanges(info, terms, ranges);
-        } else if (!row.hasAttribute('data-typesave-hidden')) {
-          row.setAttribute('data-typesave-hidden', '');
+        } else if (!row.hasAttribute('data-typeforsave-hidden')) {
+          row.setAttribute('data-typeforsave-hidden', '');
         }
       }
       this.visible = visible;
@@ -530,7 +530,7 @@
     }
 
     resetRows() {
-      for (const row of this.rows) row.removeAttribute('data-typesave-hidden');
+      for (const row of this.rows) row.removeAttribute('data-typeforsave-hidden');
       this.select(null, false);
       if (activeController === this) clearHighlights();
     }
@@ -538,14 +538,14 @@
     select(row, scroll) {
       const prevTarget = this.selectedTarget;
       const target = row ? renderTarget(row) : null;
-      if (prevTarget && prevTarget !== target) prevTarget.removeAttribute('data-typesave-active');
+      if (prevTarget && prevTarget !== target) prevTarget.removeAttribute('data-typeforsave-active');
       this.selected = row;
       this.selectedTarget = target;
       if (!row) {
         this.input.removeAttribute('aria-activedescendant');
         return;
       }
-      if (!target.hasAttribute('data-typesave-active')) target.setAttribute('data-typesave-active', '');
+      if (!target.hasAttribute('data-typeforsave-active')) target.setAttribute('data-typeforsave-active', '');
       const opt = row.querySelector(this.variant.toggle) || row;
       if (!opt.id) opt.id = this.idBase + '-opt-' + ++uid;
       if (this.input.getAttribute('aria-activedescendant') !== opt.id) {
@@ -734,7 +734,7 @@
     const deadline = Date.now() + 3000;
     const tryFill = () => {
       const fields = Array.from(document.querySelectorAll(SEL.newPlaylistField));
-      const field = fields.find((f) => f.getClientRects().length > 0 && !f.closest('[data-typesave]'));
+      const field = fields.find((f) => f.getClientRects().length > 0 && !f.closest('[data-typeforsave]'));
       if (field) {
         const proto = field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
@@ -795,7 +795,7 @@
     const seen = new Map(); // host -> [variant, list]
     for (const variant of SEL.variants) {
       for (const list of popupContainer.querySelectorAll(variant.list)) {
-        if (list.closest('[data-typesave]')) continue;
+        if (list.closest('[data-typeforsave]')) continue;
         if (!list.querySelector(variant.row)) continue;
         const host = findHost(list);
         if (!host || seen.has(host)) continue;
