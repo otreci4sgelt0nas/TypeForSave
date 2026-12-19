@@ -112,7 +112,12 @@ const jobs = [
     const p = await browser.newPage({ viewport: { width, height } });
     await p.setContent(html, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    const missing = await p.evaluate(() => !document.fonts.check('italic 900 40px Saira') || !document.fonts.check('600 20px Inter'));
+    // document.fonts.check() is true for unknown families, so confirm the faces really loaded.
+    const missing = await p.evaluate(() => {
+      const loaded = (family, weight, style) => [...document.fonts].some(f =>
+        f.family.replace(/["']/g, '') === family && f.weight === weight && f.style === style && f.status === 'loaded');
+      return !loaded('Saira', '900', 'italic') || !loaded('Inter', '600', 'normal');
+    });
     if (missing) throw new Error('Saira / Inter did not load from Google Fonts');
     await p.screenshot({ path: path.join(ROOT, name) });
     await p.close();
