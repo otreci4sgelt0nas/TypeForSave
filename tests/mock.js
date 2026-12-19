@@ -6,7 +6,8 @@ const PLAYLISTS = [
   'Watch later',
   'MusicForYourEars',
   'gameplays🎳',
-  'news',
+  'AI 🦿',
+  'news 🗞️',
   'Netherlands',
   'Música Latina',
   "Rock  'n'   Roll",
@@ -38,22 +39,26 @@ const PLAYLISTS = [
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+const BOOKMARK = '<svg class="mock-bookmark" viewBox="0 0 24 24" width="24" height="24"><path d="M6 3.5h12a.5.5 0 0 1 .5.5v16.2a.3.3 0 0 1-.48.24L12 16l-6.02 4.44a.3.3 0 0 1-.48-.24V4a.5.5 0 0 1 .5-.5Z"/></svg>';
+const privacy = (name) => (name === 'MusicForYourEars' ? 'Public' : 'Private');
+
 function sheetRow(name, i) {
   const pressed = i === 0 ? 'true' : 'false';
+  const vis = privacy(name);
   return `
 <toggleable-list-item-view-model class="toggleableListItemViewModelHost">
   <yt-list-item-view-model class="ytListItemViewModelHost" role="presentation">
     <div class="ytListItemViewModelLayoutWrapper ytListItemViewModelContainer ytListItemViewModelHasSubtitle">
       <div class="ytListItemViewModelMainContainer">
-        <div class="ytListItemViewModelImageContainer ytListItemViewModelLeading"><div class="mock-thumb" aria-hidden="true"></div></div>
-        <button class="ytButtonOrAnchorHost ytButtonOrAnchorButton ytListItemViewModelButtonOrAnchor" role="menuitem" aria-pressed="${pressed}" aria-label="${esc(name)}, Private">
+        <div class="ytListItemViewModelImageContainer ytListItemViewModelLeading"><div class="mock-thumb" aria-hidden="true" style="--h: ${(i * 47) % 360}"></div></div>
+        <button class="ytButtonOrAnchorHost ytButtonOrAnchorButton ytListItemViewModelButtonOrAnchor" role="menuitem" aria-pressed="${pressed}" aria-label="${esc(name)}, ${vis}">
           <div>
             <div class="ytListItemViewModelTitleWrapper"><span class="ytAttributedStringHost ytListItemViewModelTitle ytAttributedStringWhiteSpacePreWrap" role="text">${esc(name)}</span></div>
-            <div class="ytListItemViewModelSubtitleContainer"><span class="ytAttributedStringHost ytListItemViewModelSubtitle" role="text">Private</span></div>
+            <div class="ytListItemViewModelSubtitleContainer"><span class="ytAttributedStringHost ytListItemViewModelSubtitle" role="text">${vis}</span></div>
           </div>
         </button>
       </div>
-      <div class="ytListItemViewModelImageContainer ytListItemViewModelTrailing" aria-hidden="true"><span class="mock-check"></span></div>
+      <div class="ytListItemViewModelImageContainer ytListItemViewModelTrailing" aria-hidden="true">${BOOKMARK}</div>
     </div>
   </yt-list-item-view-model>
 </toggleable-list-item-view-model>`;
@@ -218,12 +223,15 @@ function buildMock({ theme = 'dark', variant = 'sheet', startWithMenu = false, l
   .ytListItemViewModelContainer { display: flex; align-items: center; padding: 6px 16px; min-height: 42px; }
   .ytListItemViewModelContainer:hover { background: ${dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'}; }
   .ytListItemViewModelMainContainer { display: flex; align-items: center; flex: 1; min-width: 0; }
-  .mock-thumb { width: 56px; height: 32px; border-radius: 4px; background: ${dark ? '#3f3f3f' : '#ddd'}; margin-right: 16px; }
+  .mock-thumb { position: relative; width: 56px; height: 32px; margin: 4px 16px 0 0; border-radius: 4px;
+                background: linear-gradient(135deg, hsl(var(--h) 55% 45%), hsl(calc(var(--h) + 50) 60% 28%)); }
+  .mock-thumb::before { content: ''; position: absolute; left: 4px; right: 4px; top: -4px; height: 3px; border-radius: 2px 2px 0 0;
+                        background: ${dark ? '#717171' : '#c4c4c4'}; }
   .ytListItemViewModelButtonOrAnchor { all: unset; display: flex; flex: 1; cursor: pointer; min-width: 0; }
   .ytListItemViewModelTitle { font: 400 14px/20px Roboto, Arial; white-space: pre-wrap; }
   .ytListItemViewModelSubtitle { font: 400 12px/18px Roboto, Arial; color: ${dark ? '#aaa' : '#606060'}; }
-  .mock-check { display: block; width: 20px; height: 20px; border-radius: 4px; border: 2px solid ${dark ? '#aaa' : '#606060'}; box-sizing: border-box; }
-  toggleable-list-item-view-model:has([aria-pressed="true"]) .mock-check { background: ${dark ? '#f1f1f1' : '#0f0f0f'}; }
+  .mock-bookmark { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+  toggleable-list-item-view-model:has([aria-pressed="true"]) .mock-bookmark { fill: currentColor; }
   .ytContextualSheetLayoutFooterContainer { flex: none; padding: 12px 16px 16px; }
   #mock-new-playlist { width: 100%; height: 36px; border-radius: 18px; border: 0; font: 500 14px Roboto, Arial; background: ${dark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.05)'}; color: inherit; cursor: pointer; }
   ytd-add-to-playlist-renderer { display: block; width: 300px; background: ${dark ? '#282828' : '#fff'}; border-radius: 12px; padding: 8px 0; }

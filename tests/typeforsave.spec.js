@@ -124,10 +124,12 @@ test.describe('TypeForSave on the 2025+ Save sheet', () => {
     await yt.input.fill('zalgiris');
     expect(await yt.visibleTitles()).toEqual(['Žalgiris highlights']);
     await yt.input.fill('gameplays');
-    expect(await yt.visibleTitles()).toContain('gameplays🎳');
+    expect(await yt.visibleTitles()).toEqual(['gameplays🎳']);
+    await yt.input.fill('ai');
+    expect(await yt.visibleTitles()).toContain('AI 🦿');
     await yt.input.fill('ne');
     const ne = await yt.visibleTitles();
-    expect(ne).toContain('news');
+    expect(ne).toContain('news 🗞️');
     expect(ne).toContain('Netherlands');
     await yt.input.fill('');
     expect((await yt.visibleTitles()).length).toBe(PLAYLISTS.length);
@@ -384,7 +386,7 @@ test.describe('TypeForSave on the 2025+ Save sheet', () => {
     await page.waitForTimeout(100);
     await expect(page.locator('.typeforsave-bar')).toHaveCount(1);
     await page.keyboard.type('news');
-    expect(await yt.visibleTitles()).toEqual(['news']);
+    expect(await yt.visibleTitles()).toEqual(['news 🗞️']);
   });
 
   for (const theme of ['dark', 'light']) {
