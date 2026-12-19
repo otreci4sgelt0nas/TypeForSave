@@ -1,0 +1,37 @@
+{
+  "extName": {
+    "message": "TypeSave – Playlist Search for YouTube",
+    "description": "Store name. Must not start with \"YouTube\"."
+  },
+  "extShortName": {
+    "message": "TypeSave",
+    "description": "Short brand name."
+  },
+  "extDescription": {
+    "message": "Type to filter the “Save to…” playlist dialog. Keyboard-first, accent-insensitive, no permissions, no data collected.",
+    "description": "Store / extension description (max 132 characters)."
+  },
+  "searchPlaceholder": {
+    "message": "Search playlists",
+    "description": "Placeholder of the search field in the Save dialog."
+  },
+  "searchLabel": {
+    "message": "Search playlists",
+    "description": "Accessible label of the search field."
+  },
+  "clearLabel": {
+    "message": "Clear search",
+    "description": "Tooltip and accessible label of the × button."
+  },
+  "noMatch": {
+    "message": "No playlists match “$QUERY$”",
+    "description": "Shown when no playlist name matches the query.",
+    "placeholders": {
+      "query": { "content": "$1", "example": "jazz" }
+    }
+  },
+  "createHint": {
+    "message": "Press Enter to create it as a new playlist",
+    "description": "Hint under the empty state."
+  }
+}

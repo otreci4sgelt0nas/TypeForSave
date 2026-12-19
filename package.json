@@ -1,0 +1,16 @@
+{
+  "name": "typesave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeSave – Playlist Search for YouTube (browser extension). Dev tooling only; the extension itself has no build step.",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "lint:firefox": "web-ext lint --source-dir dist/ext --self-hosted=false",
+    "build": "sh scripts/build.sh"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "web-ext": "10.10.0"
+  }
+}

@@ -1,0 +1,219 @@
+/* TypeSave – Playlist Search for YouTube
+ *
+ * Colours come from YouTube's theme variables. Current YouTube builds (late 2026) ship
+ * hashed variable names instead of --yt-spec-*, so the fallbacks below are YouTube's own
+ * light / dark values and are what normally applies. Dark mode = html[dark].
+ */
+
+html {
+  --typesave-text: var(--yt-spec-text-primary, #0f0f0f);
+  --typesave-text-2: var(--yt-spec-text-secondary, #606060);
+  --typesave-field: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  --typesave-hover: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  --typesave-layer: var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1));
+  --typesave-accent: var(--yt-spec-call-to-action, #065fd4);
+}
+
+html[dark] {
+  --typesave-text: var(--yt-spec-text-primary, #f1f1f1);
+  --typesave-text-2: var(--yt-spec-text-secondary, #aaaaaa);
+  --typesave-field: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  --typesave-hover: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  --typesave-layer: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.2));
+  --typesave-accent: var(--yt-spec-call-to-action, #3ea6ff);
+}
+
+/* ---- Search bar ------------------------------------------------------- */
+
+.typesave-bar {
+  flex: none;
+  box-sizing: border-box;
+  padding: 4px 16px 8px;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.typesave-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 40px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: var(--typesave-field);
+  color: var(--typesave-text);
+  transition: border-color 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+}
+
+.typesave-field:hover {
+  border-color: var(--typesave-layer);
+}
+
+/* Visible focus ring: accent-coloured border (2px effective). */
+.typesave-field:focus-within {
+  border-color: var(--typesave-accent);
+  box-shadow: inset 0 0 0 1px var(--typesave-accent);
+}
+
+.typesave-search-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 8px 0 11px;
+  color: var(--typesave-text-2);
+  pointer-events: none;
+}
+
+.typesave-field:focus-within .typesave-search-icon {
+  color: var(--typesave-text);
+}
+
+.typesave-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px 0 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--typesave-text);
+  caret-color: var(--typesave-text);
+  font: 400 14px/20px "Roboto", "Arial", sans-serif;
+  appearance: none;
+  box-shadow: none;
+}
+
+.typesave-input::placeholder {
+  color: var(--typesave-text-2);
+  opacity: 1;
+}
+
+.typesave-clear {
+  flex: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0 3px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--typesave-text);
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.typesave-bar[data-has-text] .typesave-clear {
+  display: inline-flex;
+}
+
+.typesave-clear:hover {
+  background: var(--typesave-layer);
+}
+
+.typesave-clear:active {
+  background: var(--typesave-layer);
+  filter: brightness(1.2);
+}
+
+.typesave-clear:focus-visible {
+  outline: 2px solid var(--typesave-accent);
+  outline-offset: -2px;
+}
+
+.typesave-clear-icon {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+/* ---- Rows ------------------------------------------------------------- */
+
+[data-typesave-hidden] {
+  display: none !important;
+}
+
+/* Selected row: same tint as YouTube's own hover. */
+[data-typesave-active] {
+  background-color: var(--typesave-hover) !important;
+}
+
+/* Keep the sheet within the height YouTube computed: the bar's height comes out of the list. */
+[data-typesave-list][data-typesave-fit] {
+  max-height: max(
+    120px,
+    calc(var(--typesave-list-max, 100vh) - var(--typesave-bar-h, 52px))
+  ) !important;
+}
+
+/* While a query is active the scroll area keeps its height, so the dialog doesn't jump. */
+[data-typesave-locked] {
+  min-height: var(--typesave-lock-h, 0px) !important;
+}
+
+::highlight(typesave-match) {
+  background-color: color-mix(in srgb, var(--typesave-accent) 32%, transparent);
+  color: var(--typesave-text);
+}
+
+/* ---- Empty state ------------------------------------------------------ */
+
+/* Always rendered (live regions must exist before they change); collapses to 0px when idle. */
+.typesave-empty {
+  display: block;
+  box-sizing: border-box;
+  padding: 0 24px;
+  text-align: center;
+  font-family: "Roboto", "Arial", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--typesave-text);
+  overflow-wrap: anywhere;
+}
+
+.typesave-empty[data-show] {
+  padding: 16px 24px;
+}
+
+.typesave-empty[data-show] .typesave-empty-hint {
+  margin-top: 4px;
+}
+
+.typesave-empty-hint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--typesave-text-2);
+}
+
+/* ---- Preferences ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .typesave-field,
+  .typesave-clear {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .typesave-field {
+    border-color: CanvasText;
+  }
+  .typesave-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  [data-typesave-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  ::highlight(typesave-match) {
+    background-color: Mark;
+    color: MarkText;
+  }
+}

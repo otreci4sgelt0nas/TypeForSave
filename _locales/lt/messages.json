@@ -1,0 +1,37 @@
+{
+  "extName": {
+    "message": "TypeSave – Playlist Search for YouTube",
+    "description": "Parduotuvės pavadinimas (prekės ženklas, neverčiamas)."
+  },
+  "extShortName": {
+    "message": "TypeSave",
+    "description": "Trumpas pavadinimas."
+  },
+  "extDescription": {
+    "message": "Rašykite ir filtruokite „Išsaugoti…“ grojaraščių langą. Patogu klaviatūra, be leidimų, jokie duomenys nerenkami.",
+    "description": "Aprašymas parduotuvėje (iki 132 simbolių)."
+  },
+  "searchPlaceholder": {
+    "message": "Ieškoti grojaraščių",
+    "description": "Paieškos lauko užuomina."
+  },
+  "searchLabel": {
+    "message": "Ieškoti grojaraščių",
+    "description": "Paieškos lauko pavadinimas ekrano skaitytuvams."
+  },
+  "clearLabel": {
+    "message": "Išvalyti paiešką",
+    "description": "Mygtuko × paaiškinimas."
+  },
+  "noMatch": {
+    "message": "Nėra grojaraščių, atitinkančių „$QUERY$“",
+    "description": "Rodoma, kai joks grojaraštis neatitinka paieškos.",
+    "placeholders": {
+      "query": { "content": "$1", "example": "džiazas" }
+    }
+  },
+  "createHint": {
+    "message": "Paspauskite Enter, kad sukurtumėte naują grojaraštį šiuo pavadinimu",
+    "description": "Užuomina po tuščia būsena."
+  }
+}
