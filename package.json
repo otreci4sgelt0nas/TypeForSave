@@ -1,6 +1,6 @@
 {
   "name": "typeforsave",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "TypeForSave – Playlist & Collection Search for YouTube & Instagram (browser extension). Dev tooling only; the extension itself has no build step.",
   "license": "MIT",
