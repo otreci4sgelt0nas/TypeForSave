@@ -1,0 +1,123 @@
+/* TypeForSave – Collection Search for Instagram
+ *
+ * Colours come from Instagram's own theme variables, which hold bare "r, g, b" triplets
+ * (e.g. --ig-primary-text: 245, 245, 245) and switch with Instagram's light / dark theme.
+ * The fallbacks are Instagram's dark values (late 2026) and only apply if the variables vanish.
+ */
+
+html {
+  --typeforsave-font: -apple-system, "system-ui", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --typeforsave-text: rgb(var(--ig-primary-text, 245, 245, 245));
+  --typeforsave-text-2: rgb(var(--ig-secondary-text, 168, 168, 168));
+  --typeforsave-field: rgba(var(--ig-primary-text, 245, 245, 245), 0.08);
+  --typeforsave-hover: rgba(var(--ig-primary-text, 245, 245, 245), 0.1);
+  --typeforsave-layer: rgba(var(--ig-primary-text, 245, 245, 245), 0.16);
+  --typeforsave-accent: rgb(var(--ig-primary-button, 74, 93, 249));
+}
+
+/* ---- Search bar (between the "Collections" header and the list) ------- */
+
+.typeforsave-bar.typeforsave-ig {
+  padding: 0 12px 8px;
+}
+
+.typeforsave-ig .typeforsave-field {
+  height: 34px;
+  border-radius: 8px;
+}
+
+.typeforsave-ig .typeforsave-search-icon {
+  width: 16px;
+  height: 16px;
+  margin: 0 6px 0 10px;
+}
+
+.typeforsave-ig .typeforsave-clear {
+  width: 28px;
+  height: 28px;
+}
+
+.typeforsave-ig .typeforsave-clear-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Results laid over Instagram's own (virtual) list ------------------ */
+
+/* While a query is active the real list is taken out of flow and hidden, but keeps its size
+ * and stays scrollable: it's read and clicked through in the background. */
+[data-typeforsave-ig-covered] {
+  position: absolute !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: var(--typeforsave-ig-h) !important;
+}
+
+.typeforsave-ig-results {
+  display: none;
+  box-sizing: border-box;
+  height: var(--typeforsave-ig-h, 230px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--typeforsave-font);
+  color: var(--typeforsave-text);
+}
+
+.typeforsave-ig-results[data-show] {
+  display: block;
+}
+
+.typeforsave-ig-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 16px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.typeforsave-ig-option[data-active] {
+  background-color: var(--typeforsave-hover);
+}
+
+.typeforsave-ig-thumb {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background-color: var(--typeforsave-field);
+  background-size: cover;
+  background-position: center;
+}
+
+.typeforsave-ig-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.typeforsave-ig-mark {
+  background-color: color-mix(in srgb, var(--typeforsave-accent) 40%, transparent);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.typeforsave-empty.typeforsave-ig[data-show] {
+  padding: 16px;
+}
+
+@media (forced-colors: active) {
+  .typeforsave-ig-option[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .typeforsave-ig-mark {
+    background-color: Mark;
+    color: MarkText;
+  }
+}

@@ -1,14 +1,14 @@
 {
   "extName": {
-    "message": "TypeForSave – Playlist Search for YouTube",
-    "description": "Store name. Must not start with \"YouTube\"."
+    "message": "TypeForSave – Playlist & Collection Search for YouTube & Instagram",
+    "description": "Store name (max 75 characters). Must not start with \"YouTube\" or \"Instagram\"."
   },
   "extShortName": {
     "message": "TypeForSave",
     "description": "Short brand name."
   },
   "extDescription": {
-    "message": "Type to filter the “Save to…” playlist dialog. Keyboard-first, accent-insensitive, no permissions, no data collected.",
+    "message": "Type to filter YouTube's “Save to…” playlists and Instagram's Collections. Keyboard-first, no permissions, no data collected.",
     "description": "Store / extension description (max 132 characters)."
   },
   "searchPlaceholder": {
@@ -27,11 +27,36 @@
     "message": "No playlists match “$QUERY$”",
     "description": "Shown when no playlist name matches the query.",
     "placeholders": {
-      "query": { "content": "$1", "example": "jazz" }
+      "query": {
+        "content": "$1",
+        "example": "jazz"
+      }
     }
   },
   "createHint": {
     "message": "Press Enter to create it as a new playlist",
     "description": "Hint under the empty state."
+  },
+  "igSearchPlaceholder": {
+    "message": "Search collections",
+    "description": "Placeholder of the search field in Instagram's Collections popup."
+  },
+  "igSearchLabel": {
+    "message": "Search collections",
+    "description": "Accessible label of the Instagram search field and result list."
+  },
+  "igNoMatch": {
+    "message": "No collections match “$QUERY$”",
+    "description": "Shown when no Instagram collection name matches the query.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "physics"
+      }
+    }
+  },
+  "igCreateHint": {
+    "message": "Press Enter to create it as a new collection",
+    "description": "Hint under the Instagram empty state."
   }
 }

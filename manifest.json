@@ -13,9 +13,32 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.youtube.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "core.js",
+        "youtube.js"
+      ],
+      "css": [
+        "core.css",
+        "youtube.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "core.js",
+        "instagram.js"
+      ],
+      "css": [
+        "core.css",
+        "instagram.css"
+      ],
       "run_at": "document_start",
       "all_frames": false
     }
@@ -25,7 +48,9 @@
       "id": "typeforsave@playlist-search",
       "strict_min_version": "115.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   }

@@ -1,27 +1,8 @@
-/* TypeForSave – Playlist Search for YouTube
+/* TypeForSave – shared styles for the search field and the empty state.
  *
- * Colours come from YouTube's theme variables. Current YouTube builds (late 2026) ship
- * hashed variable names instead of --yt-spec-*, so the fallbacks below are YouTube's own
- * light / dark values and are what normally applies. Dark mode = html[dark].
+ * Each site stylesheet (youtube.css, instagram.css) sets the --typeforsave-* colours and
+ * font for its own markup; these rules only consume them.
  */
-
-html {
-  --typeforsave-text: var(--yt-spec-text-primary, #0f0f0f);
-  --typeforsave-text-2: var(--yt-spec-text-secondary, #606060);
-  --typeforsave-field: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
-  --typeforsave-hover: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
-  --typeforsave-layer: var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1));
-  --typeforsave-accent: var(--yt-spec-call-to-action, #065fd4);
-}
-
-html[dark] {
-  --typeforsave-text: var(--yt-spec-text-primary, #f1f1f1);
-  --typeforsave-text-2: var(--yt-spec-text-secondary, #aaaaaa);
-  --typeforsave-field: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
-  --typeforsave-hover: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
-  --typeforsave-layer: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.2));
-  --typeforsave-accent: var(--yt-spec-call-to-action, #3ea6ff);
-}
 
 /* ---- Search bar ------------------------------------------------------- */
 
@@ -29,7 +10,7 @@ html[dark] {
   flex: none;
   box-sizing: border-box;
   padding: 4px 16px 8px;
-  font-family: "Roboto", "Arial", sans-serif;
+  font-family: var(--typeforsave-font);
   font-size: 14px;
   line-height: 20px;
 }
@@ -81,7 +62,7 @@ html[dark] {
   background: transparent;
   color: var(--typeforsave-text);
   caret-color: var(--typeforsave-text);
-  font: 400 14px/20px "Roboto", "Arial", sans-serif;
+  font: 400 14px/20px var(--typeforsave-font);
   appearance: none;
   box-shadow: none;
 }
@@ -133,35 +114,6 @@ html[dark] {
   pointer-events: none;
 }
 
-/* ---- Rows ------------------------------------------------------------- */
-
-[data-typeforsave-hidden] {
-  display: none !important;
-}
-
-/* Selected row: same tint as YouTube's own hover. */
-[data-typeforsave-active] {
-  background-color: var(--typeforsave-hover) !important;
-}
-
-/* Keep the sheet within the height YouTube computed: the bar's height comes out of the list. */
-[data-typeforsave-list][data-typeforsave-fit] {
-  max-height: max(
-    120px,
-    calc(var(--typeforsave-list-max, 100vh) - var(--typeforsave-bar-h, 52px))
-  ) !important;
-}
-
-/* While a query is active the scroll area keeps its height, so the dialog doesn't jump. */
-[data-typeforsave-locked] {
-  min-height: var(--typeforsave-lock-h, 0px) !important;
-}
-
-::highlight(typeforsave-match) {
-  background-color: color-mix(in srgb, var(--typeforsave-accent) 32%, transparent);
-  color: var(--typeforsave-text);
-}
-
 /* ---- Empty state ------------------------------------------------------ */
 
 /* Always rendered (live regions must exist before they change); collapses to 0px when idle. */
@@ -170,7 +122,7 @@ html[dark] {
   box-sizing: border-box;
   padding: 0 24px;
   text-align: center;
-  font-family: "Roboto", "Arial", sans-serif;
+  font-family: var(--typeforsave-font);
   font-size: 14px;
   line-height: 20px;
   color: var(--typeforsave-text);
@@ -207,13 +159,5 @@ html[dark] {
   .typeforsave-field:focus-within {
     outline: 2px solid Highlight;
     outline-offset: 1px;
-  }
-  [data-typeforsave-active] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-  ::highlight(typeforsave-match) {
-    background-color: Mark;
-    color: MarkText;
   }
 }

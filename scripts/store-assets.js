@@ -82,14 +82,15 @@ const smallTile = page(440, 280, `
   .col { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }`,
 `<div class="col">${icon(112)}${wordmark(46)}${tagline(15)}</div>`);
 
-const slide = (title, sub, left, right) => page(1280, 800, `
+// `zoom` enlarges small captures (Instagram's popup is 264px wide) so they read at store size.
+const slide = (title, sub, left, right, zoom = 1) => page(1280, 800, `
   .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 58px; }
   h1 { font-family: Saira, Inter, sans-serif; font-style: italic; font-weight: 900; font-size: 58px; line-height: 1.05;
        letter-spacing: -.5px; text-transform: uppercase; ${METAL} -webkit-text-stroke: .6px rgba(16,32,52,.55);
        filter: drop-shadow(0 1px 0 rgba(10,26,46,.6)) drop-shadow(0 6px 12px rgba(0,0,0,.5)); padding: 0 .12em; }
   .sub { font-size: 24px; font-weight: 600; margin-top: 12px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
   .row { display: flex; gap: 56px; margin-top: 52px; }
-  .shot { border-radius: 14px; display: block; box-shadow: 0 22px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }`,
+  .shot { border-radius: 14px; display: block; zoom: ${zoom}; box-shadow: 0 22px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }`,
 `<div class="wrap"><h1>${title}</h1><p class="sub">${sub}</p>
   <div class="row"><img class="shot" src="${shot(left)}"><img class="shot" src="${shot(right)}"></div></div>`,
 { vignette: 0.55, streaks: false });
@@ -99,6 +100,9 @@ const jobs = [
   ['docs/store/promo-small-440x280.png', 440, 280, smallTile],
   ['docs/store/screenshot-1-filter-1280x800.png', 1280, 800, slide('Find any playlist as you type',
     'Matches anywhere in the name, ignoring case and accents', 'chromium-dark-filtered.png', 'chromium-light-filtered.png')],
+  ['docs/store/screenshot-4-instagram-1280x800.png', 1280, 800, slide('Instagram collections too',
+    'Hover the save button and type. Every collection is searched.',
+    'instagram-chromium-dark-filtered.png', 'instagram-chromium-light-filtered.png', 1.6)],
   ['docs/store/screenshot-2-create-1280x800.png', 1280, 800, slide('No match? Press Enter',
     'Your search becomes the new playlist’s name', 'chromium-dark-empty.png', 'chromium-light-empty.png')],
   ['docs/store/screenshot-3-open-1280x800.png', 1280, 800, slide('Ready when the dialog opens',

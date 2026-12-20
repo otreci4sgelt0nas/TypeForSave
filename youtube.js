@@ -3,6 +3,7 @@
  * Adds a filter-as-you-type search field to YouTube's "Save to…" playlist dialog.
  *
  * Content script only. No permissions, no network, no storage, no analytics.
+ * Shared helpers (matching, i18n, DOM building) live in core.js, which loads first.
  * Never uses innerHTML (YouTube enforces Trusted Types); all DOM is built with
  * createElement / createElementNS. YouTube's own elements are never removed or
  * rewritten: rows are hidden with a data attribute + CSS, matches are highlighted
@@ -13,6 +14,11 @@
 
   if (window.__typeforsaveLoaded) return;
   window.__typeforsaveLoaded = true;
+
+  const {
+    msg, foldWithMap, foldQuery, matchesAll, matchSpans, buildSearchBar, buildEmptyState,
+    isEditable, deepActiveElement, focusNoScroll, isPrintable, typeInto, prefillField,
+  } = globalThis.__typeforsaveCore;
 
   /* ------------------------------------------------------------------------ *
    * SELECTORS – the only place that knows YouTube's markup.
@@ -53,145 +59,6 @@
       'yt-create-playlist-dialog-form-view-model textarea, yt-create-playlist-dialog-form-view-model input, ' +
       'ytd-add-to-playlist-create-renderer textarea, ytd-add-to-playlist-create-renderer input:not([type="checkbox"])',
   };
-
-  /* ------------------------------------------------------------------------ *
-   * i18n
-   * ------------------------------------------------------------------------ */
-  const FALLBACK_MESSAGES = {
-    searchPlaceholder: 'Search playlists',
-    searchLabel: 'Search playlists',
-    clearLabel: 'Clear search',
-    noMatch: 'No playlists match “$1”',
-    createHint: 'Press Enter to create it as a new playlist',
-  };
-  const i18nApi = (() => {
-    try {
-      const api = (globalThis.browser && globalThis.browser.i18n) || (globalThis.chrome && globalThis.chrome.i18n);
-      return api && typeof api.getMessage === 'function' ? api : null;
-    } catch (_) {
-      return null;
-    }
-  })();
-  function msg(key, sub) {
-    let text = '';
-    try {
-      if (i18nApi) text = i18nApi.getMessage(key, sub == null ? undefined : [String(sub)]);
-    } catch (_) {
-      text = '';
-    }
-    if (!text) text = (FALLBACK_MESSAGES[key] || key).replace('$1', sub == null ? '' : String(sub));
-    return text;
-  }
-
-  /* ------------------------------------------------------------------------ *
-   * Text folding: case-insensitive, accent-insensitive (NFD, strip \p{M}),
-   * whitespace collapsed. Keeps a map back to the original string so matches
-   * can be highlighted in the untouched text.
-   * ------------------------------------------------------------------------ */
-  // Letters that NFD does not decompose but users expect to fold.
-  const EXTRA_FOLD = {
-    'ł': 'l', 'đ': 'd', 'ð': 'd', 'ø': 'o', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ı': 'i', 'ħ': 'h', 'þ': 'th',
-  };
-  const MARKS = /\p{M}/gu;
-  const SPACE = /\s/u;
-
-  function foldChar(ch) {
-    let f = ch.normalize('NFD').replace(MARKS, '').toLowerCase();
-    if (f.length !== 1 || f.charCodeAt(0) > 0x7f) f = f.normalize('NFD').replace(MARKS, '');
-    return EXTRA_FOLD[f] !== undefined ? EXTRA_FOLD[f] : f;
-  }
-
-  /** @returns {{text: string, starts: number[], ends: number[]}} */
-  function foldWithMap(str) {
-    let text = '';
-    const starts = [];
-    const ends = [];
-    let pendingSpace = false;
-    for (let i = 0; i < str.length; ) {
-      const cp = str.codePointAt(i);
-      const ch = String.fromCodePoint(cp);
-      const len = ch.length;
-      if (SPACE.test(ch)) {
-        if (text.length) pendingSpace = true;
-      } else {
-        const f = foldChar(ch);
-        if (f.length) {
-          if (pendingSpace) {
-            text += ' ';
-            starts.push(i);
-            ends.push(i);
-            pendingSpace = false;
-          }
-          for (let k = 0; k < f.length; k++) {
-            text += f[k];
-            starts.push(i);
-            ends.push(i + len);
-          }
-        }
-      }
-      i += len;
-    }
-    return { text, starts, ends };
-  }
-
-  function foldQuery(q) {
-    const t = foldWithMap(q || '').text;
-    return t ? t.split(' ') : [];
-  }
-
-  /* ------------------------------------------------------------------------ *
-   * Small DOM helpers
-   * ------------------------------------------------------------------------ */
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  function svgIcon(className, pathD) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    svg.setAttribute('class', className);
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', pathD);
-    path.setAttribute('fill', 'currentColor');
-    svg.appendChild(path);
-    return svg;
-  }
-  const ICON_SEARCH =
-    'M10 3.5a6.5 6.5 0 0 1 5.18 10.43l5.2 5.2-1.06 1.06-5.2-5.2A6.5 6.5 0 1 1 10 3.5Zm0 1.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z';
-  const ICON_CLEAR =
-    'M6.47 5.4 12 10.94l5.53-5.53 1.06 1.06L13.06 12l5.53 5.53-1.06 1.06L12 13.06l-5.53 5.53-1.06-1.06L10.94 12 5.4 6.47l1.06-1.06Z';
-
-  function el(tag, props, children) {
-    const node = document.createElement(tag);
-    if (props) {
-      for (const [k, v] of Object.entries(props)) {
-        if (k === 'class') node.className = v;
-        else if (k === 'text') node.textContent = v;
-        else node.setAttribute(k, v);
-      }
-    }
-    if (children) for (const c of children) node.appendChild(c);
-    return node;
-  }
-
-  function isEditable(node) {
-    if (!node || node.nodeType !== 1) return false;
-    if (node.isContentEditable) return true;
-    const tag = node.tagName;
-    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
-    if (tag === 'INPUT') {
-      const t = (node.type || 'text').toLowerCase();
-      return !['button', 'checkbox', 'radio', 'range', 'color', 'file', 'image', 'reset', 'submit', 'hidden'].includes(t);
-    }
-    return false;
-  }
-
-  function deepActiveElement() {
-    let a = document.activeElement;
-    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
-    return a;
-  }
 
   function isHostOpen(host) {
     if (!host || !host.isConnected) return false;
@@ -241,42 +108,14 @@
     }
 
     buildUi() {
-      const input = el('input', {
-        class: 'typeforsave-input',
-        type: 'text',
-        role: 'combobox',
-        'aria-autocomplete': 'list',
-        'aria-expanded': 'true',
-        'aria-label': msg('searchLabel'),
+      const { bar, input, clear } = buildSearchBar({
         placeholder: msg('searchPlaceholder'),
-        autocomplete: 'off',
-        autocapitalize: 'off',
-        spellcheck: 'false',
-        enterkeyhint: 'go',
+        label: msg('searchLabel'),
         id: this.idBase + '-input',
       });
-      const clear = el('button', {
-        class: 'typeforsave-clear',
-        type: 'button',
-        'aria-label': msg('clearLabel'),
-        title: msg('clearLabel'),
-        tabindex: '-1',
-      }, [svgIcon('typeforsave-clear-icon', ICON_CLEAR)]);
-      const field = el('div', { class: 'typeforsave-field' }, [svgIcon('typeforsave-search-icon', ICON_SEARCH), input, clear]);
-      const bar = el('div', { class: 'typeforsave-bar', 'data-typeforsave': '' }, [field]);
-
-      const emptyTitle = el('div', { class: 'typeforsave-empty-title' });
-      const emptyHint = el('div', { class: 'typeforsave-empty-hint' });
-      const empty = el('div', {
-        class: 'typeforsave-empty',
-        role: 'status',
-        'aria-live': 'polite',
-        'aria-atomic': 'true',
-        'data-typeforsave': '',
-      }, [emptyTitle, emptyHint]);
+      const empty = buildEmptyState();
 
       input.addEventListener('input', () => this.setQuery(input.value, true));
-      clear.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
       clear.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -294,9 +133,8 @@
       this.input = input;
       this.clearBtn = clear;
       this.bar = bar;
-      this.empty = empty;
-      this.emptyTitle = emptyTitle;
-      this.emptyHint = emptyHint;
+      this.empty = empty.box;
+      this.emptyState = empty;
     }
 
     /** Called on every (coalesced) scan with the list this host currently shows, or null. */
@@ -418,11 +256,7 @@
     }
 
     focusInput() {
-      try {
-        this.input.focus({ preventScroll: true });
-      } catch (_) {
-        this.input.focus();
-      }
+      focusNoScroll(this.input);
     }
 
     clearQuery() {
@@ -488,15 +322,7 @@
       const ranges = [];
       for (const row of this.rows) {
         const info = this.titleInfo(row);
-        const text = info.folded.text;
-        let match = true;
-        for (const t of terms) {
-          if (text.indexOf(t) === -1) {
-            match = false;
-            break;
-          }
-        }
-        if (match) {
+        if (matchesAll(info.folded.text, terms)) {
           visible.push(row);
           if (row.hasAttribute('data-typeforsave-hidden')) row.removeAttribute('data-typeforsave-hidden');
           if (terms.length && info.el && highlightSupported) collectRanges(info, terms, ranges);
@@ -522,11 +348,7 @@
       // Empty state
       const none = terms.length > 0 && visible.length === 0;
       this.bar.toggleAttribute('data-empty', none);
-      this.empty.toggleAttribute('data-show', none);
-      const title = none ? msg('noMatch', this.query.trim()) : '';
-      const hint = none ? msg('createHint') : '';
-      if (this.emptyTitle.textContent !== title) this.emptyTitle.textContent = title;
-      if (this.emptyHint.textContent !== hint) this.emptyHint.textContent = hint;
+      this.emptyState.set(none ? msg('noMatch', this.query.trim()) : '', none ? msg('createHint') : '');
     }
 
     resetRows() {
@@ -594,7 +416,7 @@
       const btn = root.querySelector(this.variant.newPlaylist) || this.host.querySelector(this.variant.newPlaylist);
       if (!btn) return false;
       btn.click();
-      prefillNewPlaylist(name);
+      prefillField(SEL.newPlaylistField, name);
       return true;
     }
 
@@ -638,16 +460,8 @@
 
     /** Insert a character typed while focus was elsewhere in the page/dialog. */
     typeFromOutside(e) {
-      const input = this.input;
-      this.focusInput();
-      if (e.key === 'Backspace') {
-        input.value = input.value.slice(0, -1);
-      } else {
-        input.value += e.key;
-      }
-      const end = input.value.length;
-      input.setSelectionRange(end, end);
-      this.setQuery(input.value, true);
+      typeInto(this.input, e);
+      this.setQuery(this.input.value, true);
     }
   }
 
@@ -675,25 +489,8 @@
   /** Map original-string offsets to DOM ranges over the title's text nodes. */
   function collectRanges(info, terms, out) {
     const { folded, el: titleEl, raw } = info;
-    const spans = [];
-    for (const t of terms) {
-      let from = 0;
-      for (;;) {
-        const at = folded.text.indexOf(t, from);
-        if (at === -1) break;
-        spans.push([folded.starts[at], folded.ends[at + t.length - 1]]);
-        from = at + t.length;
-      }
-    }
-    if (!spans.length) return;
-    // Merge overlaps so overlapping terms don't double-paint.
-    spans.sort((a, b) => a[0] - b[0]);
-    const merged = [spans[0]];
-    for (let i = 1; i < spans.length; i++) {
-      const last = merged[merged.length - 1];
-      if (spans[i][0] <= last[1]) last[1] = Math.max(last[1], spans[i][1]);
-      else merged.push(spans[i]);
-    }
+    const merged = matchSpans(folded, terms);
+    if (!merged.length) return;
     // Text nodes with their offsets in `raw`.
     const nodes = [];
     const walker = document.createTreeWalker(titleEl, NodeFilter.SHOW_TEXT);
@@ -724,39 +521,6 @@
         /* stale node – ignore */
       }
     }
-  }
-
-  /* ------------------------------------------------------------------------ *
-   * "New playlist" prefill (best effort)
-   * ------------------------------------------------------------------------ */
-  function prefillNewPlaylist(name) {
-    if (!name) return;
-    const deadline = Date.now() + 3000;
-    const tryFill = () => {
-      const fields = Array.from(document.querySelectorAll(SEL.newPlaylistField));
-      const field = fields.find((f) => f.getClientRects().length > 0 && !f.closest('[data-typeforsave]'));
-      if (field) {
-        const proto = field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-        const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
-        try {
-          field.focus({ preventScroll: true });
-        } catch (_) {
-          field.focus();
-        }
-        setter.call(field, name);
-        field.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-        field.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-        const end = field.value.length;
-        try {
-          field.setSelectionRange(end, end);
-        } catch (_) {
-          /* not all inputs support selection */
-        }
-        return;
-      }
-      if (Date.now() < deadline) setTimeout(tryFill, 50);
-    };
-    setTimeout(tryFill, 30);
   }
 
   /* ------------------------------------------------------------------------ *
@@ -858,14 +622,6 @@
     const c = activeController;
     if (c && c.open && c.bar.isConnected && isHostOpen(c.host)) return c;
     return null;
-  }
-
-  function isPrintable(e) {
-    if (e.isComposing || e.keyCode === 229 || typeof e.key !== 'string') return false;
-    if (Array.from(e.key).length !== 1) return false; // named keys ("Enter", "F5", …)
-    const altGr = e.getModifierState && e.getModifierState('AltGraph');
-    if ((e.ctrlKey || e.metaKey || e.altKey) && !altGr) return false;
-    return true;
   }
 
   // Keys whose keydown we consumed: swallow their keyup too, so YouTube never sees half a key.

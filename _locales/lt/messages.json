@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "TypeForSave – Playlist Search for YouTube",
+    "message": "TypeForSave – Playlist & Collection Search for YouTube & Instagram",
     "description": "Parduotuvės pavadinimas (prekės ženklas, neverčiamas)."
   },
   "extShortName": {
@@ -8,7 +8,7 @@
     "description": "Trumpas pavadinimas."
   },
   "extDescription": {
-    "message": "Rašykite ir filtruokite „Išsaugoti…“ grojaraščių langą. Patogu klaviatūra, be leidimų, jokie duomenys nerenkami.",
+    "message": "Rašykite ir filtruokite YouTube „Išsaugoti…“ grojaraščius ir Instagram kolekcijas. Patogu klaviatūra, be leidimų, be duomenų.",
     "description": "Aprašymas parduotuvėje (iki 132 simbolių)."
   },
   "searchPlaceholder": {
@@ -27,11 +27,36 @@
     "message": "Nėra grojaraščių, atitinkančių „$QUERY$“",
     "description": "Rodoma, kai joks grojaraštis neatitinka paieškos.",
     "placeholders": {
-      "query": { "content": "$1", "example": "džiazas" }
+      "query": {
+        "content": "$1",
+        "example": "džiazas"
+      }
     }
   },
   "createHint": {
     "message": "Paspauskite Enter, kad sukurtumėte naują grojaraštį šiuo pavadinimu",
     "description": "Užuomina po tuščia būsena."
+  },
+  "igSearchPlaceholder": {
+    "message": "Ieškoti kolekcijų",
+    "description": "Paieškos lauko užuomina Instagram kolekcijų lange."
+  },
+  "igSearchLabel": {
+    "message": "Ieškoti kolekcijų",
+    "description": "Instagram paieškos lauko pavadinimas ekrano skaitytuvams."
+  },
+  "igNoMatch": {
+    "message": "Nėra kolekcijų, atitinkančių „$QUERY$“",
+    "description": "Rodoma, kai jokia Instagram kolekcija neatitinka paieškos.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "fizika"
+      }
+    }
+  },
+  "igCreateHint": {
+    "message": "Paspauskite Enter, kad sukurtumėte naują kolekciją šiuo pavadinimu",
+    "description": "Užuomina po tuščia būsena (Instagram)."
   }
 }

@@ -5,8 +5,10 @@ const base = require('@playwright/test');
 const { buildMock, PLAYLISTS } = require('./mock');
 
 const ROOT = path.resolve(__dirname, '..');
-const CONTENT_JS = fs.readFileSync(path.join(ROOT, 'content.js'), 'utf8');
-const CONTENT_CSS = fs.readFileSync(path.join(ROOT, 'content.css'), 'utf8');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// What the manifest injects on youtube.com, in manifest order.
+const CONTENT_JS = read('core.js') + '\n' + read('youtube.js');
+const CONTENT_CSS = read('core.css') + '\n' + read('youtube.css');
 const SHOTS = path.join(ROOT, 'docs', 'screenshots');
 const URL = 'https://www.youtube.com/watch?v=mock000001';
 

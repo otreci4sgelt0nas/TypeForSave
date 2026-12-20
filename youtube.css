@@ -1,0 +1,67 @@
+/* TypeForSave – Playlist Search for YouTube
+ *
+ * Colours come from YouTube's theme variables. Current YouTube builds (late 2026) ship
+ * hashed variable names instead of --yt-spec-*, so the fallbacks below are YouTube's own
+ * light / dark values and are what normally applies. Dark mode = html[dark].
+ */
+
+html {
+  --typeforsave-font: "Roboto", "Arial", sans-serif;
+  --typeforsave-text: var(--yt-spec-text-primary, #0f0f0f);
+  --typeforsave-text-2: var(--yt-spec-text-secondary, #606060);
+  --typeforsave-field: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  --typeforsave-hover: var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05));
+  --typeforsave-layer: var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1));
+  --typeforsave-accent: var(--yt-spec-call-to-action, #065fd4);
+}
+
+html[dark] {
+  --typeforsave-text: var(--yt-spec-text-primary, #f1f1f1);
+  --typeforsave-text-2: var(--yt-spec-text-secondary, #aaaaaa);
+  --typeforsave-field: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  --typeforsave-hover: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  --typeforsave-layer: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.2));
+  --typeforsave-accent: var(--yt-spec-call-to-action, #3ea6ff);
+}
+
+/* ---- Rows ------------------------------------------------------------- */
+
+[data-typeforsave-hidden] {
+  display: none !important;
+}
+
+/* Selected row: same tint as YouTube's own hover. */
+[data-typeforsave-active] {
+  background-color: var(--typeforsave-hover) !important;
+}
+
+/* Keep the sheet within the height YouTube computed: the bar's height comes out of the list. */
+[data-typeforsave-list][data-typeforsave-fit] {
+  max-height: max(
+    120px,
+    calc(var(--typeforsave-list-max, 100vh) - var(--typeforsave-bar-h, 52px))
+  ) !important;
+}
+
+/* While a query is active the scroll area keeps its height, so the dialog doesn't jump. */
+[data-typeforsave-locked] {
+  min-height: var(--typeforsave-lock-h, 0px) !important;
+}
+
+::highlight(typeforsave-match) {
+  background-color: color-mix(in srgb, var(--typeforsave-accent) 32%, transparent);
+  color: var(--typeforsave-text);
+}
+
+/* ---- Preferences ------------------------------------------------------ */
+
+@media (forced-colors: active) {
+  [data-typeforsave-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  ::highlight(typeforsave-match) {
+    background-color: Mark;
+    color: MarkText;
+  }
+}

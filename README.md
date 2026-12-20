@@ -1,11 +1,17 @@
 ![TypeForSave – Type fast. Save faster.](docs/banner.png)
 
-# TypeForSave – Playlist Search for YouTube
+# TypeForSave – Playlist & Collection Search for YouTube & Instagram
 
-Adds a search field to YouTube's **Save to…** playlist dialog. Click Save, start typing, and the
-list filters as you type. Built for people with dozens or hundreds of playlists.
+Adds a search field to the lists you save into:
 
-![Dark theme](docs/screenshots/chromium-dark-filtered.png) ![Light theme](docs/screenshots/chromium-light-filtered.png)
+- **YouTube:** the **Save to…** playlist dialog. Click Save, start typing, and the list filters as you type.
+- **Instagram:** the **Collections** popup that opens when you hover a post's save (bookmark) button.
+
+Built for people with dozens or hundreds of playlists and collections.
+
+![YouTube, dark theme](docs/screenshots/chromium-dark-filtered.png) ![YouTube, light theme](docs/screenshots/chromium-light-filtered.png)
+
+![Instagram, dark theme](docs/screenshots/instagram-chromium-dark-filtered.png) ![Instagram, light theme](docs/screenshots/instagram-chromium-light-filtered.png)
 
 ## Features
 
@@ -23,11 +29,30 @@ list filters as you type. Built for people with dozens or hundreds of playlists.
   | Enter | save to / remove from the selected playlist |
   | Enter with no match | open **New playlist** with the name filled in |
   | Esc | clear the search; Esc again closes the dialog |
-- **Doesn't trigger YouTube's shortcuts.** Typing `k`, `j`, `f`, `m` or digits filters the list; it doesn't pause, seek or go fullscreen.
-- **Looks like part of YouTube.** Pill-shaped field like YouTube's own search box, YouTube's colours, light and dark themes, and it respects reduced-motion settings.
+- **Doesn't trigger the site's shortcuts.** Typing `k`, `j`, `f`, `m` or digits filters the list; it doesn't pause, seek or go fullscreen.
+- **Looks like part of the site.** On YouTube, a pill-shaped field like YouTube's own search box in YouTube's colours; on Instagram, Instagram's own theme colours. Light and dark themes on both, and it respects reduced-motion settings.
 - **Accessible.** The field is a combobox with `aria-activedescendant` pointing at the selected playlist. A polite live region announces "no matches", and focus is always visible.
-- **Private by design.** No permissions, no background script, no network requests, no storage, no analytics. Runs only on `https://www.youtube.com/*`.
+- **Private by design.** No permissions, no background script, no network requests, no storage, no analytics. Runs only on `https://www.youtube.com/*` and `https://www.instagram.com/*`.
 - Languages: English and Lithuanian (it uses your browser's language).
+
+### On Instagram
+
+The keys work the same way (Enter saves the post to the selected collection; Enter with no match
+opens **New collection** with the name filled in). A few things differ because of how Instagram
+builds the popup:
+
+- **Hover, then type.** The popup opens when you hover the bookmark and closes when the mouse leaves
+  it, so keep the pointer over the popup while you type. If you're typing a comment when the popup
+  opens, the field doesn't take focus.
+- **All collections are searched, not just the ones on screen.** Instagram only keeps about ten rows
+  in the page and loads collections in pages as you scroll. On your first keystroke TypeForSave
+  scrolls the real list once, out of sight, to read every name (a second or two with a hundred
+  collections; results appear while it reads). Your list is then shown in TypeForSave's own result
+  list, laid over Instagram's.
+- **Saving still goes through Instagram.** Enter or a click scrolls Instagram's list to that
+  collection and clicks its row, so Instagram does the saving itself.
+- Matches are marked with `<mark>` in TypeForSave's own result list, so highlighting works in every
+  supported Firefox version here.
 
 ## Install
 
@@ -50,14 +75,24 @@ From source (temporary, until Firefox restarts):
 2. Click **Load Temporary Add-on…** and pick `manifest.json` (or the zip from `dist/`).
 
 On **Firefox 115–126**, Manifest V3 site access isn't granted automatically. Click the
-Extensions (puzzle) button and allow TypeForSave on youtube.com. From Firefox 127 on, access is
+Extensions (puzzle) button and allow TypeForSave on youtube.com and instagram.com. From Firefox 127 on, access is
 granted at install. Highlighting matched letters needs Firefox 140+; older versions still filter,
 just without the highlight.
+
+## Code layout
+
+| File | What it does |
+| --- | --- |
+| [core.js](core.js), [core.css](core.css) | Shared: matching, i18n, the search field, the empty state. Loaded first on both sites. |
+| [youtube.js](youtube.js), [youtube.css](youtube.css) | YouTube's Save dialog: hides non-matching rows in place. |
+| [instagram.js](instagram.js), [instagram.css](instagram.css) | Instagram's Collections popup: reads the virtual list and shows its own results. |
+
+The manifest has one content-script entry per site, so each site only loads its own file.
 
 ## Fixing selectors when YouTube changes
 
 YouTube changes its markup regularly. Everything TypeForSave knows about it is in the `SEL`
-block at the top of [content.js](content.js):
+block at the top of [youtube.js](youtube.js):
 
 | Key | What it finds | Current value (2025+ dialog) |
 | --- | --- | --- |
@@ -83,6 +118,33 @@ If the search bar doesn't appear at all, check `row` first: a variant only match
 contains at least one `row`. Ordinary YouTube menus use the same list element without toggle
 rows, which is how they're told apart.
 
+## Fixing selectors when Instagram changes
+
+Instagram's class names are generated and change with every build, and its texts are translated,
+so [instagram.js](instagram.js) finds the popup by **structure** only. Its `SEL` block:
+
+| Key | What it finds | Current value (December 2026) |
+| --- | --- | --- |
+| `appRoot` | the `<body>` child holding the app (never observed; popups are its siblings) | `[id^="mount_"]` |
+| `heading` | the popup's title ("Collections" in English) | `h4` |
+| `separator` | the line between the header and the list; the search field goes right above it | `hr` |
+| `row` | one collection row | `[role="button"]` |
+| `rowTitle` | the collection name inside a row | `span[dir="auto"]` |
+| `addButton` | the "+" button in the header | `[role="button"]` |
+| `newCollectionField` | the name field of the New collection dialog | `input[name="collectionName"]` |
+
+The popup is recognised as: a portal `<div>` directly under `<body>` that contains an `hr`, followed
+by an element holding `row`s with a `rowTitle`, with a `heading` above. The scrolling element is the
+nearest ancestor of the rows with `overflow-y: auto`.
+
+How to update them:
+1. Hover a post's bookmark to open the popup. In DevTools, right-click a collection name → Inspect.
+2. Check that the rows still sit under an `hr` and that each still has a button role and a
+   `span[dir="auto"]` name. Fix `SEL`, mirror the change in
+   [tests/mock-instagram.js](tests/mock-instagram.js), and run `npm test`.
+3. If rows are no longer a fixed height, `readRendered()` (which turns a row's offset into its
+   index) needs another way to tell rows apart.
+
 ## Development
 
 No build step: the extension is the plain files in this folder. Node is only needed for tests and
@@ -91,17 +153,22 @@ packaging.
 ```sh
 npm install
 npx playwright install chromium firefox
-npm test               # 40 tests: Chromium with the real unpacked extension + Firefox (Gecko)
+npm test               # 68 tests: Chromium with the real unpacked extension + Firefox (Gecko)
 npm run build          # → dist/typeforsave-<version>.zip (Chrome Web Store + AMO)
 npm run lint:firefox   # web-ext lint on dist/ext
 ```
 
-The tests run against a mock youtube.com page ([tests/mock.js](tests/mock.js)) that copies the real
-dialog's structure. It includes a fake document-level hotkey listener, an Esc-closes-dialog
-handler, a Trusted Types CSP and a legacy-dialog variant. Screenshots in both themes go to
-`docs/screenshots/`.
+The tests run against mock pages that copy the real structure:
 
-## Notes on YouTube's current behaviour
+- [tests/mock.js](tests/mock.js): youtube.com, with a fake document-level hotkey listener, an
+  Esc-closes-dialog handler, a Trusted Types CSP and a legacy-dialog variant.
+- [tests/mock-instagram.js](tests/mock-instagram.js): instagram.com, with a hover-opened portal
+  popup, a virtual list that renders a frame after scrolling, paged loading of 100 invented
+  collections, and the New collection dialog.
+
+Screenshots in both themes go to `docs/screenshots/`.
+
+## Notes on the sites' current behaviour
 
 - In the 2025+ dialog, clicking a playlist saves (or removes) the video **and closes the dialog**.
   That's YouTube's own behaviour, so Enter does the same. In the legacy dialog the list stays open,
