@@ -9,9 +9,15 @@ Images in this folder are rendered by `npm run store-assets` in the style of the
 - Marquee promo tile (1400×560, optional): `promo-marquee-1400x560.png`
 - README / social banner (1500×500): `docs/banner.png`
 
-## Name (from the manifest, 75 chars max)
+## Name
 
-TypeForSave – Playlist & Collection Search for YouTube & Instagram
+- Chrome Web Store (from the manifest, 75 chars max): TypeForSave – Playlist & Collection Search for YouTube & Instagram
+- AMO listing (50 chars max, set on the listing page): TypeForSave – Playlist & Collection Search
+
+## AMO extras
+
+Categories: Search Tools, Photos, Music & Videos, Social & Communication · Tags: youtube, search, social media ·
+Homepage: the GitHub repo · Support site: GitHub issues. Upload screenshots in the order above.
 
 ## Summary (from the manifest, 132 chars max)
 
@@ -37,7 +43,7 @@ On YouTube, click Save under any video and start typing. On Instagram, hover a p
 KEYBOARD FIRST
 • Type: filters the list, even if focus is elsewhere in the dialog
 • ↑ / ↓, Page Up / Page Down: move the selection
-• Enter: saves to (or removes from) the selected playlist or collection
+• Enter: saves to the selected playlist or collection (on YouTube, Enter on a playlist the video is already in removes it)
 • Enter with no matches: opens "New playlist" / "New collection" with your search as the name
 • Esc: clears the search; on YouTube, Esc again closes the dialog
 While you type, the site's own shortcuts (like YouTube's K, J, L or M) don't fire, so typing never pauses, seeks or mutes your video.
